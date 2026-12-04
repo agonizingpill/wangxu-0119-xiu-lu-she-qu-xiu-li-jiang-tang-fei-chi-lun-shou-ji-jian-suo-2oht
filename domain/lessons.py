@@ -59,6 +59,40 @@ def entries(conn,identifier):
     return conn.execute("SELECT * FROM kit_entries WHERE kit=? ORDER BY entry",(identifier,)).fetchall()
 
 
+def citations(conn,code):
+    """Return the immutable evidence a confirmed kit cited at assembly time.
+
+    Kit entries point at the exact notebook version row and store the physical
+    conservation revision, so the cited specimen mark and original wording stay
+    readable after a relink or a newer search generation.  This read never
+    revalidates against the current index.
+    """
+    record=kit(conn,code)
+    rows=conn.execute(
+        "SELECT ke.entry AS entry, ke.specimen_revision AS cited_revision,"
+        "n.notebook AS notebook, n.version AS version, n.specimen AS serial,"
+        "n.theme AS theme, n.title AS title, n.excerpt AS excerpt, n.source_line AS line,"
+        "n.minutes AS minutes, n.author AS author, n.reviewer AS reviewer,"
+        "sh.rank AS recorded_rank, sh.score AS recorded_score,"
+        "s.id AS search_id, s.edition AS search_edition, s.query AS search_query,"
+        "(SELECT cl.verdict FROM conservation_log cl WHERE cl.specimen=n.specimen "
+        " AND cl.revision=ke.specimen_revision ORDER BY cl.id LIMIT 1) AS cited_condition,"
+        "(SELECT sp.label FROM specimens sp WHERE sp.serial=n.specimen) AS specimen_label"
+        " FROM kit_entries ke"
+        " JOIN lesson_kits k ON k.code=ke.kit"
+        " JOIN notebook_entries n ON n.id=ke.entry"
+        " LEFT JOIN search_hits sh ON sh.search=k.search AND sh.entry=ke.entry"
+        " LEFT JOIN searches s ON s.id=k.search"
+        " WHERE ke.kit=? ORDER BY ke.entry",(code,),
+    ).fetchall()
+    return {"kit":dict(record),"citations":[dict(row) for row in rows]}
+
+
+def citation(conn,body,_role):
+    code=parse.code(body.get("kit") if body.get("kit") is not None else body.get("code"),"teaching kit")
+    return citations(conn,code)
+
+
 def inspect(conn,body,_role):
     current=kit(conn,body["kit"])
     evidence=[]
@@ -70,7 +104,10 @@ def inspect(conn,body,_role):
         else:
             evidence.append({"entry":note["id"],"serial":physical["serial"],"notebook":note["notebook"],
                              "version":note["version"],"line":note["source_line"],"excerpt":note["excerpt"]})
-    return {"kit":current,"evidence":evidence}
+    # Confirmed classrooms keep the specimen and original text they cited even
+    # when the live index has since moved the notebook to another specimen.
+    archived=citations(conn,current["code"])["citations"] if current["state"]=="used" else []
+    return {"kit":current,"evidence":evidence,"citations":archived}
 
 
 def close(conn,body,_role):

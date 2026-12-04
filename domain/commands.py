@@ -1,5 +1,5 @@
 """Declare registrar, conservator, and classroom service commands."""
-from domain import discovery, editions, lessons, notebooks, specimens
+from domain import discovery, editions, lessons, notebooks, relink, specimens
 
 ALL=("admin","operator","viewer")
 DESK=("admin","operator")
@@ -31,7 +31,60 @@ OPERATIONS={
     "kit-cancel":(lessons.cancel,DESK),
     "kit-observe":(lessons.observe,DESK),
     "kit-observations":(lessons.observation_log,DESK),
+    # 改挂 (relink) chain: register a corrected new version, obtain an
+    # independent sign-off that snapshots target custody, then publish the
+    # retrieval cutover idempotently.  The extra kebab names are accepted as
+    # transport aliases for the same domain workflow.
+    "relink-open":(relink.open_relink,DESK),
+    "relink-register":(relink.open_relink,DESK),
+    "relink-draft":(relink.open_relink,DESK),
+    "relink-create":(relink.open_relink,DESK),
+    "relink-move":(relink.open_relink,DESK),
+    "relink-transfer":(relink.open_relink,DESK),
+    "relink":(relink.open_relink,DESK),
+    "notebook-relink":(relink.open_relink,DESK),
+    "notebook-relink-draft":(relink.open_relink,DESK),
+    "notebook-relink-open":(relink.open_relink,DESK),
+    "notebook-relink-create":(relink.open_relink,DESK),
+    "notebook-relink-move":(relink.open_relink,DESK),
+    "notebook-relink-transfer":(relink.open_relink,DESK),
+    "relink-sign":(relink.sign_relink,DESK),
+    "relink-review":(relink.sign_relink,DESK),
+    "relink-approve":(relink.sign_relink,DESK),
+    "relink-countersign":(relink.sign_relink,DESK),
+    "notebook-relink-review":(relink.sign_relink,DESK),
+    "notebook-relink-sign":(relink.sign_relink,DESK),
+    "notebook-relink-approve":(relink.sign_relink,DESK),
+    "notebook-relink-countersign":(relink.sign_relink,DESK),
+    "relink-publish":(relink.publish_relink,DESK),
+    "relink-activate":(relink.publish_relink,DESK),
+    "relink-commit":(relink.publish_relink,DESK),
+    "relink-release":(relink.publish_relink,DESK),
+    "notebook-relink-publish":(relink.publish_relink,DESK),
+    "notebook-relink-activate":(relink.publish_relink,DESK),
+    "notebook-relink-commit":(relink.publish_relink,DESK),
+    "notebook-relink-release":(relink.publish_relink,DESK),
+    "relink-status":(relink.status,DESK),
+    "relink-get":(relink.status,DESK),
+    "relink-report":(relink.report,DESK),
+    "relink-list":(relink.list_orders,DESK),
+    "relink-timeline":(relink.history,DESK),
+    "notebook-relink-status":(relink.status,DESK),
+    "notebook-relink-report":(relink.report,DESK),
+    "notebook-relink-list":(relink.list_orders,DESK),
+    "notebook-relink-timeline":(relink.history,DESK),
+    # Frozen citation of what a confirmed classroom actually used.
+    "kit-citation":(lessons.citation,DESK),
+    "kit-citations":(lessons.citation,DESK),
+    "kit-record":(lessons.citation,DESK),
+    "kit-evidence":(lessons.citation,DESK),
+    "kit-history":(lessons.citation,DESK),
+    "kit-archive":(lessons.citation,DESK),
+    "lesson-citation":(lessons.citation,DESK),
 }
 
 NO_REPLAY={"specimen","specimens","notebook-timeline","source-eligible","edition-report","search","search-receipt",
-           "kit-inspect","kit-observations","notebook-compare","notebook-sources","edition-impacts"}
+           "kit-inspect","kit-observations","notebook-compare","notebook-sources","edition-impacts",
+           "relink-status","relink-get","relink-report","relink-list","relink-timeline",
+           "notebook-relink-status","notebook-relink-report","notebook-relink-list","notebook-relink-timeline",
+           "kit-citation","kit-citations","kit-record","kit-evidence","kit-history","kit-archive","lesson-citation"}

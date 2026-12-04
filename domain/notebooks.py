@@ -62,6 +62,11 @@ def review(conn,body,_role):
     if code=="approved" and specimens.get(conn,entry["specimen"])["condition"]=="retired":
         raise BusinessError("Retired specimens cannot supply new approved excerpts")
     conn.execute("UPDATE notebook_entries SET status=?,reviewer=? WHERE id=?",(code,reviewer,entry["id"]))
+    if code=="approved":
+        # A relink's new version is signed through the same independent review;
+        # stamp the target custody baseline so later drift voids the sign-off.
+        from domain import relink
+        relink.mark_signed_for_entry(conn, entry["id"], reviewer)
     return row(conn,entry["id"])
 
 
