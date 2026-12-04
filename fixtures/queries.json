@@ -1,0 +1,6 @@
+[
+  {"id":"GOLD-MILL","query":"hobbnig watermill","contact":true,"expected":"GEAR-MILL"},
+  {"id":"GOLD-FAN","query":"GEAR-FAN","contact":false,"expected":"GEAR-FAN"},
+  {"id":"GOLD-SAW","query":"pinion saw","contact":false,"expected":"GEAR-SAW"},
+  {"id":"GOLD-TOY","query":"ratchet clockwork","contact":true,"expected":"GEAR-TOY"}
+]

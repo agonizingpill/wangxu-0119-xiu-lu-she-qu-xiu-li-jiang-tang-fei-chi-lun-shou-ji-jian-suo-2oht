@@ -1,0 +1,6 @@
+[
+  {"serial":"GEAR-MILL","label":"Mill spur gear","material":"iron","provenance":"Watermill education bench","sponsor":"Lin Collection","labels":["spur","mill","hobbing"]},
+  {"serial":"GEAR-FAN","label":"Fan spur gear","material":"copper","provenance":"Pedal fan model","sponsor":"Qiu Library","labels":["spur","fan","bronze"]},
+  {"serial":"GEAR-SAW","label":"Tooth saw pinion","material":"steel","provenance":"Workshop diagram stand","sponsor":"Shan Archive","labels":["tooth","pinion","saw"]},
+  {"serial":"GEAR-TOY","label":"Ratchet practice gear","material":"iron","provenance":"Community clockwork lesson","sponsor":"Lu Workshop","labels":["ratchet","clockwork"]}
+]
